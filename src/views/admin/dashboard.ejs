@@ -1,0 +1,42 @@
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+  <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+    <h2 class="text-gray-500 font-medium">Total Users</h2>
+    <p class="text-3xl font-bold text-gray-800"><%= usersCount %></p>
+  </div>
+  <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+    <h2 class="text-gray-500 font-medium">Total Notes</h2>
+    <p class="text-3xl font-bold text-gray-800"><%= notesCount %></p>
+  </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+  <div class="p-4 border-b border-gray-200 bg-gray-50">
+    <h2 class="text-lg font-bold text-gray-700">Registered Users</h2>
+  </div>
+  <table class="w-full text-left">
+    <thead>
+      <tr class="text-gray-600 border-b">
+        <th class="p-4">ID</th>
+        <th class="p-4">Name</th>
+        <th class="p-4">Email</th>
+        <th class="p-4">Joined Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (users.length === 0) { %>
+        <tr>
+          <td colspan="4" class="p-6 text-center text-gray-500">No users found.</td>
+        </tr>
+      <% } else { %>
+        <% users.forEach(function(user) { %>
+          <tr class="border-b hover:bg-gray-50">
+            <td class="p-4"><%= user.id %></td>
+            <td class="p-4 font-medium"><%= user.full_name %></td>
+            <td class="p-4"><%= user.email %></td>
+            <td class="p-4"><%= new Date(user.created_at).toLocaleDateString() %></td>
+          </tr>
+        <% }) %>
+      <% } %>
+    </tbody>
+  </table>
+</div>
