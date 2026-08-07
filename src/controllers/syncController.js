@@ -112,17 +112,19 @@ exports.syncData = async (req, res) => {
     if (changes.khataCustomers && changes.khataCustomers.length > 0) {
       for (const customer of changes.khataCustomers) {
         await db.query(`
-          INSERT INTO khata_customers (frontend_id, user_id, name, phone, address, created_at, updated_at, is_deleted, deleted_at)
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+          INSERT INTO khata_customers (frontend_id, user_id, name, phone, address, opening_balance, created_at, updated_at, is_deleted, deleted_at)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
           ON CONFLICT (frontend_id) DO UPDATE SET
             name = EXCLUDED.name,
             phone = EXCLUDED.phone,
             address = EXCLUDED.address,
+            opening_balance = EXCLUDED.opening_balance,
             updated_at = EXCLUDED.updated_at,
             is_deleted = EXCLUDED.is_deleted,
             deleted_at = EXCLUDED.deleted_at
         `, [
           customer.id, userId, customer.name, customer.phone, customer.address,
+          customer.openingBalance || 0,
           customer.createdAt || new Date(), customer.updatedAt || new Date(),
           customer.isDeleted || false, customer.deletedAt || null
         ]);
