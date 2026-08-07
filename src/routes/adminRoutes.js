@@ -1,23 +1,20 @@
 const express = require('express');
 const router = express.Router();
-const UserModel = require('../models/userModel');
-const NoteModel = require('../models/noteModel');
+const adminController = require('../controllers/adminController');
+const adminAuth = require('../middlewares/adminAuth');
 
-// Serve Admin Dashboard HTML using EJS
-router.get('/', async (req, res) => {
-  try {
-    const users = await UserModel.findAll();
-    const notes = await NoteModel.findAll();
-    
-    res.render('admin/dashboard', {
-      usersCount: users.length,
-      notesCount: notes.length,
-      users: users
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).send('Error loading admin dashboard');
-  }
-});
+// Public admin routes
+router.get('/login', adminController.loginPage);
+router.post('/login', adminController.login);
+router.get('/logout', adminController.logout);
+
+// Protected admin routes
+router.use(adminAuth);
+
+router.get('/', adminController.dashboard);
+router.get('/users', adminController.usersList);
+router.post('/users/:id/status', adminController.updateUserStatus);
+router.post('/users/:id/license', adminController.updateUserLicense);
+router.get('/users/:id/data', adminController.viewUserData);
 
 module.exports = router;

@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const session = require('express-session');
 const expressLayouts = require('express-ejs-layouts');
 
 const authRoutes = require('./routes/authRoutes');
@@ -8,7 +9,25 @@ const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
+// Session Middleware
+app.use(session({
+  name: 'mindvault_admin_sid',
+  secret: process.env.SESSION_SECRET || 'super_secret_admin_key_mindvault',
+  resave: false,
+  saveUninitialized: false,
+  cookie: { 
+    httpOnly: true,
+    secure: false, // Set to true in production with HTTPS
+    sameSite: 'lax',
+    maxAge: 1000 * 60 * 60 * 24 // 1 day (24 hours)
+  }
+}));
+
 // Middleware
+app.use((req, res, next) => {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+  next();
+});
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -24,6 +43,10 @@ app.use('/api/notes', require('./routes/noteRoutes'));
 app.use('/api/ledger', require('./routes/ledgerRoutes'));
 app.use('/api/udhaar', require('./routes/udhaarRoutes'));
 app.use('/api/reminders', require('./routes/reminderRoutes'));
+app.use('/api/sync', require('./routes/syncRoutes'));
+
+// Serve uploads folder statically
+app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
 
 // Admin Web Routes
 app.use('/admin', adminRoutes);

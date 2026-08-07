@@ -1,13 +1,14 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
+let connectionString = process.env.DATABASE_URL;
+if (connectionString && connectionString.includes('$DB_NAME')) {
+  connectionString = connectionString.replace('$DB_NAME', process.env.DB_NAME || 'mindvault');
+}
+
 // Create a new PostgreSQL connection pool
 const pool = new Pool({
-  user: process.env.DB_USER || 'postgres',
-  host: process.env.DB_HOST || 'localhost',
-  database: process.env.DB_NAME || 'mindvault',
-  password: process.env.DB_PASSWORD || 'postgres',
-  port: process.env.DB_PORT || 5432,
+  connectionString: connectionString || `postgres://${process.env.DB_USER || 'postgres'}:${process.env.DB_PASSWORD || 'postgres'}@${process.env.DB_HOST || 'localhost'}:${process.env.DB_PORT || 5432}/${process.env.DB_NAME || 'mindvault'}`,
 });
 
 // Test the connection

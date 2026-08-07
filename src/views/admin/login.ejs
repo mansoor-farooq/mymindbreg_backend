@@ -1,0 +1,27 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h3 class="text-center mb-4">Admin Login</h3>
+          
+          <% if (error) { %>
+            <div class="alert alert-danger"><%= error %></div>
+          <% } %>
+          
+          <form action="/admin/login" method="POST">
+            <div class="mb-3">
+              <label class="form-label">Email address</label>
+              <input type="email" name="email" class="form-control" required value="admin@mindvault.com">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              <input type="password" name="password" class="form-control" required value="admin123">
+            </div>
+            <button type="submit" class="btn btn-dark w-100">Login to Dashboard</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

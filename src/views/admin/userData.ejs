@@ -1,0 +1,173 @@
+<div class="mb-4 d-flex justify-content-between align-items-center">
+  <div>
+    <h4 class="fw-bold mb-1 text-dark">Data Explorer</h4>
+    <p class="text-muted mb-0"><i class="bi bi-person-badge me-1"></i> <%= user.full_name %> &nbsp;|&nbsp; <i class="bi bi-envelope me-1"></i> <%= user.email %></p>
+  </div>
+  <a href="/admin/users" class="btn btn-light border shadow-sm btn-sm fw-medium"><i class="bi bi-arrow-left me-1"></i> Back to Users</a>
+</div>
+
+<div class="row g-4">
+  <!-- Notes Section -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3 d-flex align-items-center border-bottom-0 pt-4">
+        <div class="bg-primary bg-opacity-10 text-primary rounded p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+          <i class="bi bi-journal-text fs-5"></i>
+        </div>
+        <h5 class="mb-0 fw-bold text-dark">Notes (<%= notes.length %>)</h5>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush border-top">
+          <% notes.forEach(note => { %>
+            <li class="list-group-item p-4 hover-bg-light transition-all">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="fw-bold text-dark fs-6"><%= note.title || 'Untitled Note' %></div>
+                <span class="badge bg-<%= note.type === 'VOICE' ? 'danger' : (note.type === 'DOCUMENT' ? 'success' : 'primary') %> bg-opacity-10 text-<%= note.type === 'VOICE' ? 'danger' : (note.type === 'DOCUMENT' ? 'success' : 'primary') %> rounded-pill px-3 py-2" style="font-size: 0.7rem; letter-spacing: 0.5px;">
+                  <i class="bi bi-<%= note.type === 'VOICE' ? 'mic' : (note.type === 'DOCUMENT' ? 'file-earmark-text' : 'type') %> me-1"></i> <%= note.type %>
+                </span>
+              </div>
+              <p class="text-secondary small mb-3 text-truncate" style="max-width: 100%;"><%= note.description %></p>
+              <div class="d-flex align-items-center text-muted" style="font-size: 0.75rem;">
+                <i class="bi bi-clock me-1"></i> Created: <%= new Date(note.created_at).toLocaleString() %>
+              </div>
+            </li>
+          <% }) %>
+          <% if(notes.length === 0) { %>
+            <li class="list-group-item text-center text-muted py-5 border-0">
+              <i class="bi bi-journal-x fs-1 text-light mb-3 d-block"></i>
+              No notes found.
+            </li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ledger Section -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3 d-flex align-items-center border-bottom-0 pt-4">
+        <div class="bg-success bg-opacity-10 text-success rounded p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+          <i class="bi bi-wallet2 fs-5"></i>
+        </div>
+        <h5 class="mb-0 fw-bold text-dark">Ledger (<%= ledger.length %>)</h5>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush border-top">
+          <% ledger.forEach(entry => { %>
+            <li class="list-group-item p-4 hover-bg-light transition-all d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center">
+                <div class="bg-<%= entry.type === 'INCOME' ? 'success' : 'danger' %> bg-opacity-10 text-<%= entry.type === 'INCOME' ? 'success' : 'danger' %> rounded-circle p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                  <i class="bi bi-<%= entry.type === 'INCOME' ? 'arrow-down-left' : 'arrow-up-right' %> fs-5"></i>
+                </div>
+                <div>
+                  <div class="fw-bold text-dark"><%= entry.category || 'General' %></div>
+                  <div class="text-secondary mt-1" style="font-size: 0.75rem;"><i class="bi bi-calendar3 me-1"></i> <%= new Date(entry.date).toLocaleDateString() %></div>
+                </div>
+              </div>
+              <div class="fw-bold fs-5 text-<%= entry.type === 'INCOME' ? 'success' : 'danger' %>">
+                <%= entry.type === 'INCOME' ? '+' : '-' %>Rs.<%= parseFloat(entry.amount).toLocaleString('en-IN', {minimumFractionDigits: 2}) %>
+              </div>
+            </li>
+          <% }) %>
+          <% if(ledger.length === 0) { %>
+            <li class="list-group-item text-center text-muted py-5 border-0">
+              <i class="bi bi-wallet2 fs-1 text-light mb-3 d-block"></i>
+              No transactions found.
+            </li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Udhaar Section -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3 d-flex align-items-center border-bottom-0 pt-4">
+        <div class="bg-warning bg-opacity-10 text-warning rounded p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+          <i class="bi bi-people fs-5"></i>
+        </div>
+        <h5 class="mb-0 fw-bold text-dark">Udhaar (<%= udhaar.length %>)</h5>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush border-top">
+          <% udhaar.forEach(u => { %>
+            <li class="list-group-item p-4 hover-bg-light transition-all d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold text-dark mb-1">
+                  <%= u.person_name %> 
+                  <span class="badge bg-<%= u.is_settled ? 'success' : 'warning text-dark' %> ms-2" style="font-size: 0.65rem; padding: 4px 8px;">
+                    <i class="bi bi-<%= u.is_settled ? 'check-circle' : 'hourglass-split' %> me-1"></i> <%= u.is_settled ? 'Settled' : 'Pending' %>
+                  </span>
+                </div>
+                <div class="text-secondary" style="font-size: 0.75rem;">
+                  <i class="bi bi-calendar-event me-1"></i> Due: <%= u.due_date ? new Date(u.due_date).toLocaleDateString() : 'N/A' %>
+                </div>
+              </div>
+              <div class="fw-bold fs-5 text-<%= u.type === 'TO_RECEIVE' ? 'success' : 'danger' %>">
+                <%= u.type === 'TO_RECEIVE' ? '+' : '-' %>Rs.<%= parseFloat(u.amount).toLocaleString('en-IN', {minimumFractionDigits: 2}) %>
+              </div>
+            </li>
+          <% }) %>
+          <% if(udhaar.length === 0) { %>
+            <li class="list-group-item text-center text-muted py-5 border-0">
+              <i class="bi bi-people fs-1 text-light mb-3 d-block"></i>
+              No udhaar records found.
+            </li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bills Section -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3 d-flex align-items-center border-bottom-0 pt-4">
+        <div class="bg-danger bg-opacity-10 text-danger rounded p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+          <i class="bi bi-receipt fs-5"></i>
+        </div>
+        <h5 class="mb-0 fw-bold text-dark">Bills (<%= bills.length %>)</h5>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush border-top">
+          <% bills.forEach(b => { %>
+            <li class="list-group-item p-4 hover-bg-light transition-all d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold text-dark mb-1">
+                  <%= b.title %> 
+                  <span class="badge bg-<%= b.is_paid ? 'success' : 'danger' %> ms-2" style="font-size: 0.65rem; padding: 4px 8px;">
+                    <i class="bi bi-<%= b.is_paid ? 'check-circle' : 'x-circle' %> me-1"></i> <%= b.is_paid ? 'Paid' : 'Unpaid' %>
+                  </span>
+                </div>
+                <div class="text-secondary" style="font-size: 0.75rem;">
+                  <i class="bi bi-calendar-event me-1"></i> Due: <%= new Date(b.due_date).toLocaleDateString() %> &nbsp;|&nbsp; 
+                  <i class="bi bi-tag me-1"></i> <%= b.category %>
+                </div>
+              </div>
+              <div class="fw-bold fs-5 text-danger">
+                Rs.<%= parseFloat(b.amount).toLocaleString('en-IN', {minimumFractionDigits: 2}) %>
+              </div>
+            </li>
+          <% }) %>
+          <% if(bills.length === 0) { %>
+            <li class="list-group-item text-center text-muted py-5 border-0">
+              <i class="bi bi-receipt fs-1 text-light mb-3 d-block"></i>
+              No bills found.
+            </li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .hover-bg-light:hover {
+    background-color: #f8f9fa;
+  }
+  .transition-all {
+    transition: all 0.2s ease-in-out;
+  }
+</style>

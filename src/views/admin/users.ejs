@@ -1,0 +1,120 @@
+<div class="card mb-4 border-0 shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+    <h5 class="mb-0 fw-bold text-dark">User Management</h5>
+    <div class="input-group" style="width: 250px;">
+      <input type="text" class="form-control form-control-sm bg-light border-0" placeholder="Search users...">
+      <button class="btn btn-sm btn-light text-secondary"><i class="bi bi-search"></i></button>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 border-top-0">
+        <thead class="bg-light text-muted">
+          <tr>
+            <th class="ps-4">User</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>License</th>
+            <th>Expiry</th>
+            <th class="text-end pe-4">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% users.forEach(user => { %>
+            <tr>
+              <td class="ps-4">
+                <div class="d-flex align-items-center">
+                  <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3 fw-bold" style="width: 40px; height: 40px;">
+                    <%= user.full_name ? user.full_name.charAt(0).toUpperCase() : 'U' %>
+                  </div>
+                  <div>
+                    <div class="fw-semibold text-dark"><%= user.full_name || 'No Name' %></div>
+                    <div class="text-muted small"><%= user.email %></div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge bg-<%= user.role === 'SUPER_ADMIN' ? 'primary' : (user.role === 'ADMIN' ? 'dark' : 'secondary') %>">
+                  <%= user.role %>
+                </span>
+              </td>
+              <td>
+                <span class="badge bg-<%= user.account_status === 'ACTIVE' ? 'success' : 'danger' %>">
+                  <%= user.account_status %>
+                </span>
+              </td>
+              <td>
+                <span class="badge bg-<%= user.license_type === 'FREE' ? 'secondary' : (user.license_type === 'PRO' ? 'primary' : 'warning text-dark') %>">
+                  <%= user.license_type %>
+                </span>
+              </td>
+              <td>
+                <%= user.license_expiry ? new Date(user.license_expiry).toLocaleDateString() : 'N/A' %>
+              </td>
+              <td class="text-end pe-4">
+                <!-- Action Buttons -->
+                <% if(adminRole === 'SUPER_ADMIN' || (adminRole === 'ADMIN' && user.role === 'USER')) { %>
+                <div class="dropdown">
+                  <button class="btn btn-sm btn-light border dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    Actions
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                    <!-- Status Actions -->
+                    <% if(user.account_status !== 'BANNED') { %>
+                      <li>
+                        <form action="/admin/users/<%= user.id %>/status" method="POST" class="d-inline">
+                          <input type="hidden" name="status" value="BANNED">
+                          <button type="submit" class="dropdown-item text-danger"><i class="bi bi-slash-circle me-2"></i> Ban User</button>
+                        </form>
+                      </li>
+                    <% } else { %>
+                      <li>
+                        <form action="/admin/users/<%= user.id %>/status" method="POST" class="d-inline">
+                          <input type="hidden" name="status" value="ACTIVE">
+                          <button type="submit" class="dropdown-item text-success"><i class="bi bi-check-circle me-2"></i> Unban User</button>
+                        </form>
+                      </li>
+                    <% } %>
+                    
+                    <li>
+                      <a class="dropdown-item text-primary fw-bold" href="/admin/users/<%= user.id %>/data"><i class="bi bi-eye me-2"></i> View User Data</a>
+                    </li>
+                    
+                    <li><hr class="dropdown-divider"></li>
+                    
+                    <!-- License Actions -->
+                    <li>
+                      <form action="/admin/users/<%= user.id %>/license" method="POST" class="d-inline">
+                        <input type="hidden" name="license_type" value="FREE">
+                        <button type="submit" class="dropdown-item"><i class="bi bi-box me-2"></i> Set Free</button>
+                      </form>
+                    </li>
+                    <li>
+                      <form action="/admin/users/<%= user.id %>/license" method="POST" class="d-inline">
+                        <input type="hidden" name="license_type" value="PRO">
+                        <input type="hidden" name="duration_days" value="30">
+                        <button type="submit" class="dropdown-item text-primary"><i class="bi bi-star me-2"></i> Upgrade PRO (30 Days)</button>
+                      </form>
+                    </li>
+                    <li>
+                      <form action="/admin/users/<%= user.id %>/license" method="POST" class="d-inline">
+                        <input type="hidden" name="license_type" value="LIFETIME">
+                        <button type="submit" class="dropdown-item text-warning"><i class="bi bi-gem me-2"></i> Upgrade Lifetime</button>
+                      </form>
+                    </li>
+                  </ul>
+                </div>
+                <% } else { %>
+                  <span class="text-muted small">Restricted</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+          <% if(users.length === 0) { %>
+            <tr><td colspan="6" class="text-center py-5 text-muted">No users found.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
