@@ -27,7 +27,7 @@ exports.syncData = async (req, res) => {
         await db.query(`
           INSERT INTO notes (frontend_id, user_id, title, description, type, category, tags, is_favorite, is_deleted, deleted_at, created_at, updated_at)
           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-          ON CONFLICT (frontend_id, user_id) DO UPDATE SET
+          ON CONFLICT (frontend_id) DO UPDATE SET
             title = EXCLUDED.title,
             description = EXCLUDED.description,
             is_favorite = EXCLUDED.is_favorite,
@@ -48,7 +48,7 @@ exports.syncData = async (req, res) => {
         await db.query(`
           INSERT INTO ledger_entries (frontend_id, user_id, type, amount, category, note, date, is_recurring, created_at, updated_at, is_deleted, deleted_at)
           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-          ON CONFLICT (frontend_id, user_id) DO UPDATE SET
+          ON CONFLICT (frontend_id) DO UPDATE SET
             amount = EXCLUDED.amount,
             category = EXCLUDED.category,
             note = EXCLUDED.note,
@@ -69,7 +69,7 @@ exports.syncData = async (req, res) => {
         await db.query(`
           INSERT INTO udhaar (frontend_id, user_id, person_name, amount, type, due_date, is_settled, payments, note, created_at, updated_at, is_deleted, deleted_at)
           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-          ON CONFLICT (frontend_id, user_id) DO UPDATE SET
+          ON CONFLICT (frontend_id) DO UPDATE SET
             is_settled = EXCLUDED.is_settled,
             payments = EXCLUDED.payments,
             updated_at = EXCLUDED.updated_at,
@@ -90,7 +90,7 @@ exports.syncData = async (req, res) => {
         await db.query(`
           INSERT INTO bills (id, user_id, title, amount, due_date, is_paid, category, note, created_at, updated_at, is_deleted, deleted_at)
           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-          ON CONFLICT (id, user_id) DO UPDATE SET
+          ON CONFLICT (id) DO UPDATE SET
             title = EXCLUDED.title,
             amount = EXCLUDED.amount,
             due_date = EXCLUDED.due_date,
@@ -157,9 +157,16 @@ exports.syncData = async (req, res) => {
     // Upsert Documents
     if (changes.documents && changes.documents.length > 0) {
       for (const doc of changes.documents) {
+        const parentNoteRes = await db.query('SELECT id FROM notes WHERE frontend_id = $1', [doc.noteId]);
+        if (parentNoteRes.rows.length === 0) {
+          console.warn(`[Sync Warning] Parent Note ${doc.noteId} not found, skipping document ${doc.id}`);
+          continue;
+        }
+        const noteId = parentNoteRes.rows[0].id;
+        
         await db.query(`
-          INSERT INTO documents (frontend_id, user_id, note_id, file_name, file_path, folder, total_pages, last_page_read, read_status, cover_thumbnail)
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+          INSERT INTO documents (frontend_id, note_id, file_name, file_path, folder, total_pages, last_page_read, read_status, cover_thumbnail)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
           ON CONFLICT (frontend_id) DO UPDATE SET
             note_id = EXCLUDED.note_id,
             file_name = EXCLUDED.file_name,
@@ -170,7 +177,7 @@ exports.syncData = async (req, res) => {
             read_status = EXCLUDED.read_status,
             cover_thumbnail = EXCLUDED.cover_thumbnail
         `, [
-          doc.id, userId, doc.noteId, doc.fileName, doc.filePath, doc.folder || 'Root',
+          doc.id, noteId, doc.fileName, doc.filePath, doc.folder || 'Root',
           doc.totalPages || 0, doc.lastPageRead || 0, doc.readStatus || 'UNREAD', doc.coverThumbnail || null
         ]);
       }
@@ -179,16 +186,23 @@ exports.syncData = async (req, res) => {
     // Upsert Annotations
     if (changes.annotations && changes.annotations.length > 0) {
       for (const ann of changes.annotations) {
+        const parentDocRes = await db.query('SELECT id FROM documents WHERE frontend_id = $1', [ann.documentId]);
+        if (parentDocRes.rows.length === 0) {
+          console.warn(`[Sync Warning] Parent Document ${ann.documentId} not found, skipping annotation ${ann.id}`);
+          continue;
+        }
+        const docId = parentDocRes.rows[0].id;
+
         await db.query(`
-          INSERT INTO annotations (frontend_id, user_id, document_id, page_number, highlight_color, note_text, created_at)
-          VALUES ($1, $2, $3, $4, $5, $6, $7)
+          INSERT INTO annotations (frontend_id, document_id, page_number, highlight_color, note_text, created_at)
+          VALUES ($1, $2, $3, $4, $5, $6)
           ON CONFLICT (frontend_id) DO UPDATE SET
             document_id = EXCLUDED.document_id,
             page_number = EXCLUDED.page_number,
             highlight_color = EXCLUDED.highlight_color,
             note_text = EXCLUDED.note_text
         `, [
-          ann.id, userId, ann.documentId, ann.pageNumber, ann.highlightColor, ann.noteText || null, ann.createdAt || new Date()
+          ann.id, docId, ann.pageNumber, ann.highlightColor, ann.noteText || null, ann.createdAt || new Date()
         ]);
       }
     }
@@ -196,16 +210,23 @@ exports.syncData = async (req, res) => {
     // Upsert Reminders
     if (changes.reminders && changes.reminders.length > 0) {
       for (const rem of changes.reminders) {
+        const parentNoteRes = await db.query('SELECT id FROM notes WHERE frontend_id = $1', [rem.noteId]);
+        if (parentNoteRes.rows.length === 0) {
+          console.warn(`[Sync Warning] Parent Note ${rem.noteId} not found, skipping reminder ${rem.id}`);
+          continue;
+        }
+        const noteId = parentNoteRes.rows[0].id;
+
         await db.query(`
-          INSERT INTO reminders (frontend_id, user_id, note_id, reminder_type, date_time, is_completed)
-          VALUES ($1, $2, $3, $4, $5, $6)
+          INSERT INTO reminders (frontend_id, note_id, reminder_type, date_time, is_completed)
+          VALUES ($1, $2, $3, $4, $5)
           ON CONFLICT (frontend_id) DO UPDATE SET
             note_id = EXCLUDED.note_id,
             reminder_type = EXCLUDED.reminder_type,
             date_time = EXCLUDED.date_time,
             is_completed = EXCLUDED.is_completed
         `, [
-          rem.id, userId, rem.noteId, rem.reminderType, rem.dateTime, rem.isCompleted || false
+          rem.id, noteId, rem.reminderType, rem.dateTime, rem.isCompleted || false
         ]);
       }
     }
@@ -215,9 +236,9 @@ exports.syncData = async (req, res) => {
     if (lastSyncAt) {
       const syncDate = new Date(lastSyncAt);
       notesResult = await db.query('SELECT *, frontend_id as id FROM notes WHERE user_id = $1 AND updated_at > $2', [userId, syncDate]);
-      docResult = await db.query('SELECT d.*, d.frontend_id as id FROM documents d JOIN notes n ON d.note_id = n.id WHERE n.user_id = $1', [userId]);
-      annResult = await db.query('SELECT a.*, a.frontend_id as id FROM annotations a JOIN documents d ON a.document_id = d.id JOIN notes n ON d.note_id = n.id WHERE n.user_id = $1', [userId]);
-      remResult = await db.query('SELECT r.*, r.frontend_id as id FROM reminders r JOIN notes n ON r.note_id = n.id WHERE n.user_id = $1', [userId]);
+      docResult = await db.query('SELECT d.frontend_id as id, n.frontend_id as note_id, d.file_name, d.file_path, d.folder, d.total_pages, d.last_page_read, d.read_status, d.bookmarks, d.time_spent_minutes, d.cover_thumbnail FROM documents d JOIN notes n ON d.note_id = n.id WHERE n.user_id = $1', [userId]);
+      annResult = await db.query('SELECT a.frontend_id as id, d.frontend_id as document_id, a.page_number, a.highlight_color, a.note_text, a.created_at FROM annotations a JOIN documents d ON a.document_id = d.id JOIN notes n ON d.note_id = n.id WHERE n.user_id = $1', [userId]);
+      remResult = await db.query('SELECT r.frontend_id as id, n.frontend_id as note_id, r.reminder_type, r.date_time, r.is_completed, r.created_at FROM reminders r JOIN notes n ON r.note_id = n.id WHERE n.user_id = $1', [userId]);
       ledgerResult = await db.query('SELECT *, frontend_id as id FROM ledger_entries WHERE user_id = $1 AND updated_at > $2', [userId, syncDate]);
       udhaarResult = await db.query('SELECT *, frontend_id as id FROM udhaar WHERE user_id = $1 AND updated_at > $2', [userId, syncDate]);
       billsResult = await db.query('SELECT * FROM bills WHERE user_id = $1 AND updated_at > $2', [userId, syncDate]);
@@ -225,9 +246,9 @@ exports.syncData = async (req, res) => {
       khataTxnResult = await db.query('SELECT *, frontend_id as id FROM khata_transactions WHERE user_id = $1 AND updated_at > $2', [userId, syncDate]);
     } else {
       notesResult = await db.query('SELECT *, frontend_id as id FROM notes WHERE user_id = $1', [userId]);
-      docResult = await db.query('SELECT d.*, d.frontend_id as id FROM documents d JOIN notes n ON d.note_id = n.id WHERE n.user_id = $1', [userId]);
-      annResult = await db.query('SELECT a.*, a.frontend_id as id FROM annotations a JOIN documents d ON a.document_id = d.id JOIN notes n ON d.note_id = n.id WHERE n.user_id = $1', [userId]);
-      remResult = await db.query('SELECT r.*, r.frontend_id as id FROM reminders r JOIN notes n ON r.note_id = n.id WHERE n.user_id = $1', [userId]);
+      docResult = await db.query('SELECT d.frontend_id as id, n.frontend_id as note_id, d.file_name, d.file_path, d.folder, d.total_pages, d.last_page_read, d.read_status, d.bookmarks, d.time_spent_minutes, d.cover_thumbnail FROM documents d JOIN notes n ON d.note_id = n.id WHERE n.user_id = $1', [userId]);
+      annResult = await db.query('SELECT a.frontend_id as id, d.frontend_id as document_id, a.page_number, a.highlight_color, a.note_text, a.created_at FROM annotations a JOIN documents d ON a.document_id = d.id JOIN notes n ON d.note_id = n.id WHERE n.user_id = $1', [userId]);
+      remResult = await db.query('SELECT r.frontend_id as id, n.frontend_id as note_id, r.reminder_type, r.date_time, r.is_completed, r.created_at FROM reminders r JOIN notes n ON r.note_id = n.id WHERE n.user_id = $1', [userId]);
       ledgerResult = await db.query('SELECT *, frontend_id as id FROM ledger_entries WHERE user_id = $1', [userId]);
       udhaarResult = await db.query('SELECT *, frontend_id as id FROM udhaar WHERE user_id = $1', [userId]);
       billsResult = await db.query('SELECT * FROM bills WHERE user_id = $1', [userId]);
