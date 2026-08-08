@@ -12,11 +12,11 @@ BEGIN
     SELECT id INTO test_user_id FROM users WHERE email = 'test@gmail.com';
 
     -- Insert Notes
-    INSERT INTO notes (id, frontend_id, user_id, title, description, type, category, is_favorite, created_at, updated_at) VALUES
-    (gen_random_uuid()::varchar, gen_random_uuid()::varchar, test_user_id, 'Welcome to MindVault', 'This is a premium note-taking experience.', 'TEXT', 'Personal', true, NOW(), NOW()),
-    (gen_random_uuid()::varchar, gen_random_uuid()::varchar, test_user_id, 'Q3 Business Plan', 'Expand marketing budget by 20% and launch the new ad campaign.', 'DOCUMENT', 'Business', false, NOW(), NOW()),
-    (gen_random_uuid()::varchar, gen_random_uuid()::varchar, test_user_id, 'Daily Meeting Notes', 'Discussed the timeline for the new UI overhaul.', 'TEXT', 'Meeting', false, NOW() - INTERVAL '1 day', NOW() - INTERVAL '1 day'),
-    (gen_random_uuid()::varchar, gen_random_uuid()::varchar, test_user_id, 'Voice Memo - Ideas', 'Recorded some thoughts on the way to work.', 'VOICE', 'Personal', true, NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days');
+    INSERT INTO notes (frontend_id, user_id, title, description, type, category, is_favorite, created_at, updated_at) VALUES
+    (gen_random_uuid()::varchar, test_user_id, 'Welcome to MindVault', 'This is a premium note-taking experience.', 'TEXT', 'Personal', true, NOW(), NOW()),
+    (gen_random_uuid()::varchar, test_user_id, 'Q3 Business Plan', 'Expand marketing budget by 20% and launch the new ad campaign.', 'DOCUMENT', 'Business', false, NOW(), NOW()),
+    (gen_random_uuid()::varchar, test_user_id, 'Daily Meeting Notes', 'Discussed the timeline for the new UI overhaul.', 'TEXT', 'Meeting', false, NOW() - INTERVAL '1 day', NOW() - INTERVAL '1 day'),
+    (gen_random_uuid()::varchar, test_user_id, 'Voice Memo - Ideas', 'Recorded some thoughts on the way to work.', 'VOICE', 'Personal', true, NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days');
 
     -- Insert Ledger Entries
     INSERT INTO ledger_entries (frontend_id, user_id, type, amount, category, note, date, is_recurring, created_at, updated_at) VALUES

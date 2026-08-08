@@ -215,22 +215,22 @@ exports.syncData = async (req, res) => {
     if (lastSyncAt) {
       const syncDate = new Date(lastSyncAt);
       notesResult = await db.query('SELECT *, frontend_id as id FROM notes WHERE user_id = $1 AND updated_at > $2', [userId, syncDate]);
-      docResult = await db.query('SELECT *, frontend_id as id FROM documents WHERE user_id = $1', [userId]);
-      annResult = await db.query('SELECT *, frontend_id as id FROM annotations WHERE user_id = $1', [userId]);
-      remResult = await db.query('SELECT *, frontend_id as id FROM reminders WHERE user_id = $1', [userId]);
+      docResult = await db.query('SELECT d.*, d.frontend_id as id FROM documents d JOIN notes n ON d.note_id = n.id WHERE n.user_id = $1', [userId]);
+      annResult = await db.query('SELECT a.*, a.frontend_id as id FROM annotations a JOIN documents d ON a.document_id = d.id JOIN notes n ON d.note_id = n.id WHERE n.user_id = $1', [userId]);
+      remResult = await db.query('SELECT r.*, r.frontend_id as id FROM reminders r JOIN notes n ON r.note_id = n.id WHERE n.user_id = $1', [userId]);
       ledgerResult = await db.query('SELECT *, frontend_id as id FROM ledger_entries WHERE user_id = $1 AND updated_at > $2', [userId, syncDate]);
       udhaarResult = await db.query('SELECT *, frontend_id as id FROM udhaar WHERE user_id = $1 AND updated_at > $2', [userId, syncDate]);
-      billsResult = await db.query('SELECT *, frontend_id as id FROM bills WHERE user_id = $1 AND updated_at > $2', [userId, syncDate]);
+      billsResult = await db.query('SELECT * FROM bills WHERE user_id = $1 AND updated_at > $2', [userId, syncDate]);
       khataCustResult = await db.query('SELECT *, frontend_id as id FROM khata_customers WHERE user_id = $1 AND updated_at > $2', [userId, syncDate]);
       khataTxnResult = await db.query('SELECT *, frontend_id as id FROM khata_transactions WHERE user_id = $1 AND updated_at > $2', [userId, syncDate]);
     } else {
       notesResult = await db.query('SELECT *, frontend_id as id FROM notes WHERE user_id = $1', [userId]);
-      docResult = await db.query('SELECT *, frontend_id as id FROM documents WHERE user_id = $1', [userId]);
-      annResult = await db.query('SELECT *, frontend_id as id FROM annotations WHERE user_id = $1', [userId]);
-      remResult = await db.query('SELECT *, frontend_id as id FROM reminders WHERE user_id = $1', [userId]);
+      docResult = await db.query('SELECT d.*, d.frontend_id as id FROM documents d JOIN notes n ON d.note_id = n.id WHERE n.user_id = $1', [userId]);
+      annResult = await db.query('SELECT a.*, a.frontend_id as id FROM annotations a JOIN documents d ON a.document_id = d.id JOIN notes n ON d.note_id = n.id WHERE n.user_id = $1', [userId]);
+      remResult = await db.query('SELECT r.*, r.frontend_id as id FROM reminders r JOIN notes n ON r.note_id = n.id WHERE n.user_id = $1', [userId]);
       ledgerResult = await db.query('SELECT *, frontend_id as id FROM ledger_entries WHERE user_id = $1', [userId]);
       udhaarResult = await db.query('SELECT *, frontend_id as id FROM udhaar WHERE user_id = $1', [userId]);
-      billsResult = await db.query('SELECT *, frontend_id as id FROM bills WHERE user_id = $1', [userId]);
+      billsResult = await db.query('SELECT * FROM bills WHERE user_id = $1', [userId]);
       khataCustResult = await db.query('SELECT *, frontend_id as id FROM khata_customers WHERE user_id = $1', [userId]);
       khataTxnResult = await db.query('SELECT *, frontend_id as id FROM khata_transactions WHERE user_id = $1', [userId]);
     }
@@ -259,7 +259,7 @@ exports.syncData = async (req, res) => {
       khataTransactions: mapToCamel(khataTxnResult.rows),
       user: {
         status: dbUser.account_status,
-        license: dbUser.license_tier
+        license: dbUser.license_type
       }
     };
 
