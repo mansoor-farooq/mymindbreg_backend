@@ -17,7 +17,7 @@ app.use(session({
   saveUninitialized: false,
   cookie: { 
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production', // True on Railway, False on local
+    secure: false, // Set to true in production with HTTPS
     sameSite: 'lax',
     maxAge: 1000 * 60 * 60 * 24 // 1 day (24 hours)
   }
